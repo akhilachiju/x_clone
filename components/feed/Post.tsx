@@ -10,33 +10,10 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 
+import { ComponentPost } from '@/lib/types';
+
 interface PostProps {
-  post: {
-    id: string;
-    body: string;
-    createdAt: string;
-    likedIds: string[];
-    repostIds?: string[];
-    views?: number;
-    user: {
-      id: string;
-      name: string;
-      username: string;
-      image?: string;
-    };
-    comments: Array<{
-      id: string;
-      body: string;
-      createdAt: string;
-      likedIds: string[];
-      user: {
-        id: string;
-        name: string;
-        username: string;
-        image?: string;
-      };
-    }>;
-  };
+  post: ComponentPost;
   onUpdate?: () => void;
 }
 
