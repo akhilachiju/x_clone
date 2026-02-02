@@ -2,6 +2,7 @@ import Link from "next/link";
 import prisma from "@/lib/prismadb";
 import Post from "@/components/feed/Post";
 import Comments from "@/components/feed/Comments";
+import { formatPostForComponent } from "@/lib/types";
 
 interface PostPageProps {
   params: Promise<{
@@ -122,15 +123,12 @@ export default async function PostPage({ params }: PostPageProps) {
       </div>
       
       <div className="border-b border-neutral-800">
-        <Post post={post} />
+        <Post post={formatPostForComponent(post)} />
       </div>
       
       <Comments 
         postId={post.id} 
-        comments={post.comments.map(comment => ({
-          ...comment,
-          createdAt: comment.createdAt.toISOString()
-        }))} 
+        comments={formatPostForComponent(post).comments} 
         postOwnerUsername={post.user.username}
       />
     </div>

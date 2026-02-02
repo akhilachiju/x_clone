@@ -23,12 +23,13 @@ interface ProfilePageProps {
   params: Promise<{
     username: string;
   }>;
+  activeTab?: string;
 }
 
-export default function UserProfile({ params }: ProfilePageProps) {
+export default function UserProfile({ params, activeTab: initialActiveTab }: ProfilePageProps) {
   const { username } = use(params);
   const { data: session } = useSession();
-  const [activeTab, setActiveTab] = useState("Posts");
+  const [activeTab, setActiveTab] = useState(initialActiveTab || "Posts");
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
