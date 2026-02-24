@@ -68,7 +68,7 @@ export async function GET(request: Request) {
       }
     });
 
-    // Add isFollowing field based on followingIds array
+    // Add isFollowing field
     const usersWithFollowStatus = users.map(user => ({
       ...user,
       isFollowing: currentUser ? currentUser.followingIds.includes(user.id) : false

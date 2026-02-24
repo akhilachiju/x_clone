@@ -1,42 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile } from 'fs/promises';
-import { join } from 'path';
-import { getAuthenticatedUser } from '@/lib/authUtils';
+import { uploadToS3, initializeS3 } from '@/lib/s3';
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getAuthenticatedUser();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const data = await request.formData();
-    const file: File | null = data.get('file') as unknown as File;
-    const type = data.get('type') as string; // 'profile' or 'cover'
-
+    await initializeS3();
+    
+    const formData = await request.formData();
+    const file = formData.get('file') as File;
+    
     if (!file) {
-      return NextResponse.json({ error: "No file received" }, { status: 400 });
+      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-
-    // Generate unique filename
-    const timestamp = Date.now();
-    const extension = file.name.split('.').pop();
-    const filename = `${timestamp}.${extension}`;
     
-    // Determine upload path
-    const uploadDir = type === 'profile' ? 'profiles' : 'covers';
-    const path = join(process.cwd(), 'public/uploads', uploadDir, filename);
+    const key = `${Date.now()}-${file.name}`;
+    const result = await uploadToS3(buffer, key, file.type);
     
-    await writeFile(path, buffer);
+    console.log('Upload result:', { key, result });
     
-    const fileUrl = `/uploads/${uploadDir}/${filename}`;
-    
-    return NextResponse.json({ url: fileUrl });
+    return NextResponse.json({ url: key, key });
   } catch (error) {
     console.error('Upload error:', error);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
   }
 }

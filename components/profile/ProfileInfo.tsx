@@ -13,6 +13,7 @@ import FollowButton from "../ui/FollowButton";
 import IconButton from "../ui/IconButton";
 import { getUserAvatarId, getColorFromId } from "@/lib/avatarUtils";
 import { useUnfollowModal } from "@/hooks/useUnfollowModal";
+import { getS3Url } from "@/lib/imageUtils";
 
 interface User {
   id: string;
@@ -166,6 +167,8 @@ export default function ProfileInfo({ displayName, displayUsername, isOwnProfile
       });
       
       if (response.ok) {
+        const updatedData = await response.json();
+        
         setProfileData(prev => ({ 
           ...prev, 
           ...data,
@@ -219,9 +222,9 @@ export default function ProfileInfo({ displayName, displayUsername, isOwnProfile
     <>
       {/* Cover Image */}
       <div className="relative h-48 bg-neutral-800 overflow-hidden">
-        {profileData.coverImage && (
+        {profileData.coverImage && getS3Url(profileData.coverImage) && (
           <Image
-            src={profileData.coverImage}
+            src={getS3Url(profileData.coverImage)!}
             alt="Cover"
             fill
             className="object-cover"
@@ -232,10 +235,10 @@ export default function ProfileInfo({ displayName, displayUsername, isOwnProfile
       <div className="relative px-4 pb-4">
       {/* Profile Picture */}
       <div className="absolute -top-16 left-4 border-4 border-black rounded-full w-32 h-32 overflow-hidden">
-        <div className={`w-full h-full flex items-center justify-center ${profileData.profileImage ? "bg-gray-600" : getColorFromId(avatarUserId)}`}>
-          {profileData.profileImage ? (
+        <div className={`w-full h-full flex items-center justify-center ${profileData.profileImage && getS3Url(profileData.profileImage) ? "bg-gray-600" : getColorFromId(avatarUserId)}`}>
+          {profileData.profileImage && getS3Url(profileData.profileImage) ? (
             <Image
-              src={profileData.profileImage}
+              src={getS3Url(profileData.profileImage)!}
               alt={profileData.name || displayName}
               width={128}
               height={128}
@@ -300,8 +303,8 @@ export default function ProfileInfo({ displayName, displayUsername, isOwnProfile
         initialValues={{
           name: profileData.name,
           bio: profileData.bio,
-          avatarUrl: profileData.profileImage,
-          coverImage: profileData.coverImage
+          avatarUrl: profileData.profileImage || undefined,
+          coverImage: profileData.coverImage || undefined
         }}
       />
 

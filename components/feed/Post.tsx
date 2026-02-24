@@ -9,6 +9,7 @@ import UnifiedModal from '../ui/UnifiedModal';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import { getS3Url } from '@/lib/imageUtils';
 
 import { ComponentPost } from '@/lib/types';
 
