@@ -39,8 +39,24 @@ export async function GET() {
       },
     });
 
+    // Transform image URLs
+    const transformedPosts = posts.map(post => ({
+      ...post,
+      user: {
+        ...post.user,
+        image: post.user.image
+      },
+      comments: post.comments.map(comment => ({
+        ...comment,
+        user: {
+          ...comment.user,
+          image: comment.user.image
+        }
+      }))
+    }));
+
     console.log(`Found ${posts.length} posts`);
-    return NextResponse.json(posts);
+    return NextResponse.json(transformedPosts);
   } catch (error) {
     console.error('Posts API Error:', error);
     return handleApiError(error);
@@ -86,7 +102,16 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(post);
+    // Transform image URL
+    const transformedPost = {
+      ...post,
+      user: {
+        ...post.user,
+        image: post.user.image
+      }
+    };
+
+    return NextResponse.json(transformedPost);
   } catch (error) {
     return handleApiError(error);
   }

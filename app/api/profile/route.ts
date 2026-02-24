@@ -24,7 +24,14 @@ export async function PUT(request: Request) {
       }
     });
 
-    return NextResponse.json(updatedUser);
+    // Transform image URLs in response
+    const transformedUser = {
+      ...updatedUser,
+      image: updatedUser.image,
+      coverImage: updatedUser.coverImage
+    };
+
+    return NextResponse.json(transformedUser);
   } catch (error) {
     return handleApiError(error);
   }
@@ -51,7 +58,18 @@ export async function GET() {
       }
     });
 
-    return NextResponse.json(user);
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Transform image URLs
+    const transformedUser = {
+      ...user,
+      image: user.image,
+      coverImage: user.coverImage
+    };
+
+    return NextResponse.json(transformedUser);
   } catch (error) {
     return handleApiError(error);
   }

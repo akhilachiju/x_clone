@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getColorFromId } from "@/lib/avatarUtils";
+import { getS3Url } from "@/lib/imageUtils";
 
 interface AvatarProps {
   src?: string | null;
@@ -29,12 +30,15 @@ export default function Avatar({
 }: AvatarProps) {
   const sizeClass = sizeMap[size as keyof typeof sizeMap] || "w-10 h-10";
   const bgColor = getColorFromId(userId || alt);
+  const imageUrl = src ? getS3Url(src) : undefined;
+  
+  console.log('Avatar debug:', { src, imageUrl });
   
   return (
     <div className={`${sizeClass} rounded-full overflow-hidden flex items-center justify-center ${className}`}>
-      {src ? (
+      {imageUrl ? (
         <Image 
-          src={src} 
+          src={imageUrl} 
           alt={alt} 
           width={size} 
           height={size} 

@@ -7,5 +7,38 @@ services:
       - DATABASE_URL=${DATABASE_URL}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       - NEXTAUTH_URL=http://localhost:3000
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - S3_BUCKET_NAME=x-clone-images
+      - NEXT_PUBLIC_AWS_ENDPOINT_URL=http://localhost:4566
+      - NEXT_PUBLIC_S3_BUCKET_NAME=x-clone-images
+    depends_on:
+      - localstack
+
+  localstack:
+    image: localstack/localstack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEBUG=1
+      - PERSISTENCE=1
+      - LS_LOG=trace
     volumes:
-      - ./public/uploads:/app/public/uploads
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # File Browser for S3 - Simple web UI
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    ports:
+      - "7777:80"
+    volumes:
+      - localstack_data:/srv
+    environment:
+      - FB_NOAUTH=true
+
+volumes:
+  localstack_data:

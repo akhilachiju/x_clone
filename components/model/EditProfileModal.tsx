@@ -10,6 +10,7 @@ import { getUserAvatarId, getColorFromId } from "@/lib/avatarUtils";
 import { useSession } from "next-auth/react";
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getS3Url } from "@/lib/imageUtils";
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -58,7 +59,6 @@ export default function EditProfileModal({ isOpen, onClose, onSave, initialValue
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('type', type);
 
       const response = await axios.post('/api/upload', formData);
       return response.data.url;
@@ -123,9 +123,9 @@ export default function EditProfileModal({ isOpen, onClose, onSave, initialValue
 
         {/* Cover Image */}
         <div className="relative h-48 bg-black mx-4 rounded-lg overflow-hidden">
-          {coverImage && (
+          {coverImage && getS3Url(coverImage) && (
             <Image
-              src={coverImage}
+              src={getS3Url(coverImage)!}
               alt="Cover"
               fill
               className="object-cover"
@@ -165,9 +165,9 @@ export default function EditProfileModal({ isOpen, onClose, onSave, initialValue
         <div className="flex justify-start px-4 -mt-16 mb-8">
           <div className="relative">
             <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-black">
-              {profileImage ? (
+              {profileImage && getS3Url(profileImage) ? (
                 <Image
-                  src={profileImage}
+                  src={getS3Url(profileImage)!}
                   alt="Profile"
                   width={128}
                   height={128}
